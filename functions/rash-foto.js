@@ -25,13 +25,15 @@ const TOPE   = 40;                                   // imágenes en total, de p
 const CADUCA = Date.parse('2026-12-31T23:59:59Z');
 const MODELO = 'fal-ai/nano-banana-pro/edit';
 
+// Ojo: NUNCA devolver 5xx: Cloudflare cambia el cuerpo por su página "error code: 502" y se
+// pierde el detalle. Los fallos del dibujante van con 200 y `error` dentro del JSON.
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
 function candados(request, env){
   if (Date.now() > CADUCA) return json({ error: 'caducado', mensaje: 'Esta puerta ya ha caducado. Bórrala del repositorio.' }, 410);
   if (request.headers.get('x-clave') !== CLAVE) return json({ error: 'no' }, 403);
-  if (!env.FAL_KEY) return json({ error: 'sin_clave', mensaje: 'Falta FAL_KEY en Cloudflare.' }, 500);
+  if (!env.FAL_KEY) return json({ error: 'sin_clave', mensaje: 'Falta FAL_KEY en Cloudflare.' });
   return null;
 }
 
@@ -75,9 +77,9 @@ export async function onRequestPost({ request, env }){
       safety_tolerance: '4'
     })
   });
-  if (!sub.ok) return json({ error: 'fal_' + sub.status, detalle: (await sub.text().catch(() => '')).slice(0, 300) }, 502);
+  if (!sub.ok) return json({ error: 'fal_' + sub.status, detalle: (await sub.text().catch(() => '')).slice(0, 300) });
   const job = await sub.json().catch(() => null);
-  if (!job || !job.status_url) return json({ error: 'cola' }, 502);
+  if (!job || !job.status_url) return json({ error: 'cola', detalle: job });
 
   return json(await espera(job, H, 50000));
 }
@@ -89,7 +91,7 @@ export async function onRequestGet({ request, env }){
   const H = { 'Authorization': 'Key ' + env.FAL_KEY };
   const base = 'https://queue.fal.run/' + MODELO + '/requests/' + encodeURIComponent(id);
   const st = await fetch(base + '/status', { headers: H }).then(r => r.json()).catch(() => null);
-  if (!st) return json({ error: 'estado' }, 502);
+  if (!st) return json({ error: 'estado' });
   if (st.status !== 'COMPLETED') return json({ pending: true, request_id: id, estado: st.status });
   return json(await fetch(base, { headers: H }).then(r => r.json()));
 }
