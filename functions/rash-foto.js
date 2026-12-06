@@ -16,7 +16,8 @@
 //   POST https://www.kidsandkafe.es/rash-foto   cabeceras: x-clave, content-type: application/json
 //        cuerpo: { "prompt": "...", "image_urls": ["https://rashferro.com/spin360/17.jpg"],
 //                  "aspect_ratio": "4:5", "resolution": "1K" }
-//        → { images:[{url}], description } o, si tarda más de ~50 s, { pending:true, request_id }
+//        → { images:[{url}], description } o, si tarda más de ~12 s, { pending:true, request_id }
+//        (Cloudflare corta las respuestas largas: por eso el POST no espera más y se recoge con GET)
 //   GET  https://www.kidsandkafe.es/rash-foto?id=<request_id>   (misma cabecera x-clave)
 //        → el resultado cuando esté.
 
@@ -24,6 +25,8 @@ const CLAVE  = 'el3IgA2bOo8glev7wTJ-cLYuIgEtBRkw';
 const TOPE   = 40;                                   // imágenes en total, de por vida de la puerta
 const CADUCA = Date.parse('2026-12-31T23:59:59Z');
 const MODELO = 'fal-ai/nano-banana-pro/edit';
+// Para preguntar por una petición, fal quiere la app SIN el sub-path (/edit): fal-ai/nano-banana-pro.
+const APP = MODELO.split('/').slice(0, 2).join('/');
 
 // Ojo: NUNCA devolver 5xx: Cloudflare cambia el cuerpo por su página "error code: 502" y se
 // pierde el detalle. Los fallos del dibujante van con 200 y `error` dentro del JSON.
@@ -44,7 +47,7 @@ async function espera(job, H, ms){
     await new Promise(r => setTimeout(r, 1500));
     const st = await fetch(job.status_url, { headers: H }).then(r => r.json()).catch(() => null);
     if (!st) continue;
-    if (st.status === 'COMPLETED') return await fetch(job.response_url, { headers: H }).then(r => r.json());
+    if (st.status === 'COMPLETED'){ const r = await fetch(job.response_url, { headers: H }); const d = await r.json().catch(() => ({})); if (!r.ok) d.error = 'fal_' + r.status; return d; }
     if (st.status === 'FAILED' || st.status === 'CANCELLED') return { error: 'fal_' + st.status, detalle: st };
   }
   return { pending: true, request_id: job.request_id };
@@ -81,7 +84,7 @@ export async function onRequestPost({ request, env }){
   const job = await sub.json().catch(() => null);
   if (!job || !job.status_url) return json({ error: 'cola', detalle: job });
 
-  return json(await espera(job, H, 50000));
+  return json(await espera(job, H, 12000));
 }
 
 export async function onRequestGet({ request, env }){
@@ -89,9 +92,9 @@ export async function onRequestGet({ request, env }){
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({ error: 'sin_id' }, 400);
   const H = { 'Authorization': 'Key ' + env.FAL_KEY };
-  const base = 'https://queue.fal.run/' + MODELO + '/requests/' + encodeURIComponent(id);
+  const base = 'https://queue.fal.run/' + APP + '/requests/' + encodeURIComponent(id);
   const st = await fetch(base + '/status', { headers: H }).then(r => r.json()).catch(() => null);
   if (!st) return json({ error: 'estado' });
   if (st.status !== 'COMPLETED') return json({ pending: true, request_id: id, estado: st.status });
-  return json(await fetch(base, { headers: H }).then(r => r.json()));
+  const r = await fetch(base, { headers: H }); const d = await r.json().catch(() => ({})); if (!r.ok) d.error = 'fal_' + r.status; return json(d);
 }
