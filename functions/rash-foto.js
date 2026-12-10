@@ -7,8 +7,11 @@
 // imagen, se cobra del saldo de fal) y devuelve la imagen.
 //
 // Candados, porque este repositorio es público:
-//   1. contraseña en la cabecera `x-clave` (CLAVE, abajo); sin ella, 403.
-//   2. tope TOTAL de imágenes (TOPE) contado en INVENTA_KV (el mismo KV del Party Studio).
+//   1. contraseña en la cabecera `x-clave`; sin ella, 403. Aquí NO está escrita: solo su huella
+//      SHA-256 (CLAVE_SHA256, abajo), y con la huella no se puede sacar la contraseña.
+//      (10-12-2026: antes estaba escrita aquí y el repositorio es público → se cambió por una nueva.)
+//   2. tope DIARIO de imágenes (TOPE_DIA) contado en INVENTA_KV (el mismo KV del Party Studio):
+//      un contador por día (UTC), así que cada día se puede volver a pedir. (10-12-2026: antes 40 en total)
 //   3. caduca sola (CADUCA): después de esa fecha contesta 410 aunque siga subida.
 // Cuando se acabe el trabajo: BORRAR este archivo del repositorio.
 //
@@ -21,8 +24,8 @@
 //   GET  https://www.kidsandkafe.es/rash-foto?id=<request_id>   (misma cabecera x-clave)
 //        → el resultado cuando esté.
 
-const CLAVE  = 'el3IgA2bOo8glev7wTJ-cLYuIgEtBRkw';
-const TOPE   = 40;                                   // imágenes en total, de por vida de la puerta
+const CLAVE_SHA256 = 'ac741628ba9d3eb91ea6df11260b2153a8da8d3f6303e9c8c592139ceb68465e';   // huella de la contraseña (ver arriba)
+const TOPE_DIA = 20;                                 // imágenes POR DÍA; se reinicia a las 00:00 UTC (01:00 en España)
 const CADUCA = Date.parse('2026-12-31T23:59:59Z');
 const MODELO = 'fal-ai/nano-banana-pro/edit';
 // Para preguntar por una petición, fal quiere la app SIN el sub-path (/edit): fal-ai/nano-banana-pro.
@@ -33,9 +36,15 @@ const APP = MODELO.split('/').slice(0, 2).join('/');
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
-function candados(request, env){
+// Huella SHA-256 (en hexadecimal) de un texto: así se comprueba la contraseña sin tenerla escrita aquí.
+async function sha256hex(txt){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt || ''));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function candados(request, env){
   if (Date.now() > CADUCA) return json({ error: 'caducado', mensaje: 'Esta puerta ya ha caducado. Bórrala del repositorio.' }, 410);
-  if (request.headers.get('x-clave') !== CLAVE) return json({ error: 'no' }, 403);
+  if ((await sha256hex(request.headers.get('x-clave'))) !== CLAVE_SHA256) return json({ error: 'no' }, 403);
   if (!env.FAL_KEY) return json({ error: 'sin_clave', mensaje: 'Falta FAL_KEY en Cloudflare.' });
   return null;
 }
@@ -54,14 +63,16 @@ async function espera(job, H, ms){
 }
 
 export async function onRequestPost({ request, env }){
-  const no = candados(request, env); if (no) return no;
+  const no = await candados(request, env); if (no) return no;
 
-  // tope total (si por lo que sea no hay KV, no se bloquea: la contraseña y la caducidad siguen)
+  // tope DIARIO (si por lo que sea no hay KV, no se bloquea: la contraseña y la caducidad siguen).
+  // Un contador por día, p. ej. 'rash-foto-dia-2026-12-11'; se borra solo a las 48 h (no deja basura en el KV).
   const KV = env.INVENTA_KV;
   if (KV){
-    const n = parseInt((await KV.get('rash-foto-total')) || '0', 10);
-    if (n >= TOPE) return json({ error: 'tope', mensaje: 'Tope de ' + TOPE + ' imágenes alcanzado. Sube TOPE en rash-foto.js si hace falta.' }, 429);
-    await KV.put('rash-foto-total', String(n + 1));
+    const dia = 'rash-foto-dia-' + new Date().toISOString().slice(0, 10);
+    const n = parseInt((await KV.get(dia)) || '0', 10);
+    if (n >= TOPE_DIA) return json({ error: 'tope', mensaje: 'Tope de ' + TOPE_DIA + ' imágenes por día alcanzado. Mañana vuelve a funcionar.' }, 429);
+    await KV.put(dia, String(n + 1), { expirationTtl: 172800 });
   }
 
   let b; try { b = await request.json(); } catch { return json({ error: 'json' }, 400); }
@@ -88,7 +99,7 @@ export async function onRequestPost({ request, env }){
 }
 
 export async function onRequestGet({ request, env }){
-  const no = candados(request, env); if (no) return no;
+  const no = await candados(request, env); if (no) return no;
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({ error: 'sin_id' }, 400);
   const H = { 'Authorization': 'Key ' + env.FAL_KEY };
