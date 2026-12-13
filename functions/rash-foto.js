@@ -117,7 +117,13 @@ export async function onRequestPost({ request, env }){
   if (esVideo){
     // VÍDEO (13-12): arranca de UNA foto (URL; la de ?tipo=subir) y va SIN sonido.
     if (!b.start_image_url) return json({ error: 'sin_foto' }, 400);
-    const seg = Math.min(10, Math.max(3, parseInt(b.duration || '5', 10) || 5));   // 3-10 s (se paga por segundo)
+    const seg = Math.min(15, Math.max(3, parseInt(b.duration || '5', 10) || 5));   // 3-15 s (se paga por segundo)
+    // 13-12 (2ª): fotos REALES de la gorra para que Kling la copie en vez de inventarla (en el prompt = @Element1).
+    // Solo pasa la foto de frente + máx. 3 de referencia (otros ángulos), y solo direcciones https.
+    const elementos = (Array.isArray(b.elements) ? b.elements : []).slice(0, 2).map(e => ({
+      frontal_image_url: String((e && e.frontal_image_url) || ''),
+      reference_image_urls: (Array.isArray(e && e.reference_image_urls) ? e.reference_image_urls : []).slice(0, 3).map(String)
+    })).filter(e => e.frontal_image_url.startsWith('https://') && e.reference_image_urls.length && e.reference_image_urls.every(u => u.startsWith('https://')));
     const subV = await fetch('https://queue.fal.run/' + MODELO_VIDEO, {
       method: 'POST', headers: H,
       body: JSON.stringify({
@@ -126,7 +132,8 @@ export async function onRequestPost({ request, env }){
         duration: String(seg),
         generate_audio: false,                     // ojo: fal lo trae ENCENDIDO si no se dice (y cuesta más)
         negative_prompt: b.negative_prompt || 'blur, distort, and low quality',
-        cfg_scale: typeof b.cfg_scale === 'number' ? b.cfg_scale : 0.5
+        cfg_scale: typeof b.cfg_scale === 'number' ? b.cfg_scale : 0.5,
+        ...(elementos.length ? { elements: elementos } : {})   // sin fotos = como antes
       })
     });
     if (!subV.ok) return json({ error: 'fal_' + subV.status, detalle: (await subV.text().catch(() => '')).slice(0, 300) });
