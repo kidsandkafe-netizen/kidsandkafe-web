@@ -34,6 +34,13 @@ const MODELO_EDIT = 'fal-ai/nano-banana-pro/edit';
 const APP_FOTO = 'fal-ai/nano-banana-pro';                         // para preguntar el estado (sin /edit)
 const MODELO_VIDEO = 'fal-ai/kling-video/v3/pro/image-to-video';
 const APP_VIDEO = 'fal-ai/kling-video';
+// VOZ en español (ElevenLabs) y HABLA (Kling Avatar: una foto + un audio = la persona hablando con la boca sincronizada)
+const MODELO_VOZ = 'fal-ai/elevenlabs/tts/multilingual-v2';
+const APP_VOZ = 'fal-ai/elevenlabs';
+const MODELO_HABLA = 'fal-ai/kling-video/ai-avatar/v2/standard';
+const APP_HABLA = 'fal-ai/kling-video';
+const TOPE_VOZ_DIA = 12;             // frases de voz POR DÍA (céntimos)
+const TOPE_HABLA_DIA = 4;            // clips hablando POR DÍA
 
 // Ojo: NUNCA devolver 5xx: Cloudflare cambia el cuerpo por su página "error code: 502".
 const json = (obj, status = 200) =>
@@ -65,23 +72,62 @@ async function espera(job, H, ms){
 
 export async function onRequestPost({ request, env }){
   const no = await candados(request, env); if (no) return no;
-  const esVideo = new URL(request.url).searchParams.get('tipo') === 'video';
+  const tipo = new URL(request.url).searchParams.get('tipo') || 'foto';
+  const esVideo = tipo === 'video', esVoz = tipo === 'voz', esHabla = tipo === 'habla';
 
   let b; try { b = await request.json(); } catch { return json({ error: 'json' }, 400); }
-  if (!b || !b.prompt) return json({ error: 'sin_prompt' }, 400);
+  if (!b) return json({ error: 'json' }, 400);
+  if (esVoz && !b.text) return json({ error: 'sin_texto' }, 400);
+  if (esHabla && (!b.image_url || !b.audio_url)) return json({ error: 'sin_foto_o_audio' }, 400);
+  if (!esVoz && !esHabla && !b.prompt) return json({ error: 'sin_prompt' }, 400);
   if (esVideo && !b.start_image_url) return json({ error: 'sin_foto' }, 400);
 
   // tope DIARIO (un contador por día UTC; se borra solo a las 48 h). Se cuenta después de validar el cuerpo.
   const KV = env.INVENTA_KV;
   if (KV){
-    const dia = (esVideo ? 'reel-video-dia-' : 'reel-foto-dia-') + new Date().toISOString().slice(0, 10);
+    const pref = esVoz ? 'reel-voz-dia-' : esHabla ? 'reel-habla-dia-' : esVideo ? 'reel-video-dia-' : 'reel-foto-dia-';
+    const tope = esVoz ? TOPE_VOZ_DIA : esHabla ? TOPE_HABLA_DIA : esVideo ? TOPE_VIDEO_DIA : TOPE_DIA;
+    const dia = pref + new Date().toISOString().slice(0, 10);
     const n = parseInt((await KV.get(dia)) || '0', 10);
-    const tope = esVideo ? TOPE_VIDEO_DIA : TOPE_DIA;
-    if (n >= tope) return json({ error: 'tope', mensaje: 'Tope de ' + tope + (esVideo ? ' vídeos' : ' fotos') + ' por día alcanzado. Mañana vuelve a funcionar.' }, 429);
+    if (n >= tope) return json({ error: 'tope', mensaje: 'Tope de ' + tope + ' (' + tipo + ') por día alcanzado. Mañana vuelve a funcionar.' }, 429);
     await KV.put(dia, String(n + 1), { expirationTtl: 172800 });
   }
 
   const H = { 'Authorization': 'Key ' + env.FAL_KEY, 'Content-Type': 'application/json' };
+
+  if (esVoz){
+    const subA = await fetch('https://queue.fal.run/' + MODELO_VOZ, {
+      method: 'POST', headers: H,
+      body: JSON.stringify({
+        text: String(b.text).slice(0, 2500),
+        voice: b.voice || 'Aria',
+        language_code: 'es',
+        stability: typeof b.stability === 'number' ? b.stability : 0.55,
+        similarity_boost: 0.75,
+        style: typeof b.style === 'number' ? b.style : 0.25,
+        speed: typeof b.speed === 'number' ? Math.min(1.2, b.speed) : 1
+      })
+    });
+    if (!subA.ok) return json({ error: 'fal_' + subA.status, detalle: (await subA.text().catch(() => '')).slice(0, 300) });
+    const jobA = await subA.json().catch(() => null);
+    if (!jobA || !jobA.status_url) return json({ error: 'cola', detalle: jobA });
+    return json(await espera(jobA, H, 12000));
+  }
+
+  if (esHabla){
+    const subH = await fetch('https://queue.fal.run/' + MODELO_HABLA, {
+      method: 'POST', headers: H,
+      body: JSON.stringify({
+        image_url: b.image_url,
+        audio_url: b.audio_url,
+        prompt: b.prompt || 'A natural, relaxed woman speaking warmly to the camera, subtle natural head movement, gentle expressions and blinking, soft natural light, cinematic and realistic.'
+      })
+    });
+    if (!subH.ok) return json({ error: 'fal_' + subH.status, detalle: (await subH.text().catch(() => '')).slice(0, 300) });
+    const jobH = await subH.json().catch(() => null);
+    if (!jobH || !jobH.status_url) return json({ error: 'cola', detalle: jobH });
+    return json(await espera(jobH, H, 12000));
+  }
 
   if (esVideo){
     const seg = Math.min(10, Math.max(3, parseInt(b.duration || '5', 10) || 5));
@@ -127,7 +173,8 @@ export async function onRequestGet({ request, env }){
   const id = q.get('id');
   if (!id) return json({ error: 'sin_id' }, 400);
   const H = { 'Authorization': 'Key ' + env.FAL_KEY };
-  const app = q.get('tipo') === 'video' ? APP_VIDEO : APP_FOTO;
+  const t = q.get('tipo');
+  const app = t === 'video' ? APP_VIDEO : t === 'voz' ? APP_VOZ : t === 'habla' ? APP_HABLA : APP_FOTO;
   const base = 'https://queue.fal.run/' + app + '/requests/' + encodeURIComponent(id);
   const st = await fetch(base + '/status', { headers: H }).then(r => r.json()).catch(() => null);
   if (!st) return json({ error: 'estado' });
