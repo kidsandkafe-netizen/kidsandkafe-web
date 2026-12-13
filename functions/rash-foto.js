@@ -31,6 +31,14 @@ const MODELO = 'fal-ai/nano-banana-pro/edit';
 // Para preguntar por una petición, fal quiere la app SIN el sub-path (/edit): fal-ai/nano-banana-pro.
 const APP = MODELO.split('/').slice(0, 2).join('/');
 
+// 13-12-2026: también VÍDEO desde una foto (Kling 3.0 Pro image-to-video, SIN sonido: 0,112 $/s → 5 s = 0,56 $).
+//   1) POST /rash-foto?tipo=subir  con la foto en el cuerpo (ya en 9:16: el vídeo sale con su forma) → { url }
+//   2) POST /rash-foto?tipo=video  cuerpo { "prompt": "...", "start_image_url": url, "duration": "5" } → { pending, request_id }
+//   3) GET  /rash-foto?tipo=video&id=...  → { video:{ url } } cuando esté (1-3 min).
+const MODELO_VIDEO = 'fal-ai/kling-video/v3/pro/image-to-video';
+const APP_VIDEO = MODELO_VIDEO.split('/').slice(0, 2).join('/');   // fal-ai/kling-video
+const TOPE_VIDEO_DIA = 4;                            // vídeos POR DÍA (~0,56 $ cada uno); contador aparte del de fotos
+
 // Ojo: NUNCA devolver 5xx: Cloudflare cambia el cuerpo por su página "error code: 502" y se
 // pierde el detalle. Los fallos del dibujante van con 200 y `error` dentro del JSON.
 const json = (obj, status = 200) =>
@@ -65,13 +73,40 @@ async function espera(job, H, ms){
 export async function onRequestPost({ request, env }){
   const no = await candados(request, env); if (no) return no;
 
+  // 13-12: ¿qué se pide? nada = foto (como siempre) · 'subir' = subir una foto al CDN de fal · 'video' = vídeo.
+  const tipo = new URL(request.url).searchParams.get('tipo');
+  const esVideo = tipo === 'video';
+
+  // SUBIR (13-12): la foto va tal cual en el cuerpo (Content-Type image/jpeg|png|webp) y vuelve { url } del CDN
+  // de fal, que es como fal quiere las fotos. No genera nada: no gasta ni cuenta para el tope.
+  if (tipo === 'subir'){
+    const H = { 'Authorization': 'Key ' + env.FAL_KEY, 'Content-Type': 'application/json' };
+    const ct = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\/(jpeg|png|webp)$/.test(ct)) return json({ error: 'tipo_foto', mensaje: 'La foto va en el cuerpo, con Content-Type image/jpeg, png o webp.' }, 400);
+    try {
+      const foto = await request.arrayBuffer();
+      if (!foto.byteLength || foto.byteLength > 20e6) return json({ error: 'tamano_foto', bytes: foto.byteLength }, 400);
+      const ini = await fetch('https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', {
+        method: 'POST', headers: H,
+        body: JSON.stringify({ content_type: ct, file_name: 'rash-' + Date.now() + '.' + ct.split('/')[1] })
+      });
+      if (!ini.ok) return json({ error: 'subir_' + ini.status, detalle: (await ini.text().catch(() => '')).slice(0, 300) });
+      const up = await ini.json().catch(() => null);
+      if (!up || !up.upload_url || !up.file_url) return json({ error: 'subir', detalle: up });
+      const put = await fetch(up.upload_url, { method: 'PUT', body: foto, headers: { 'Content-Type': ct } });
+      if (!put.ok) return json({ error: 'subir_put_' + put.status, detalle: (await put.text().catch(() => '')).slice(0, 300) });
+      return json({ url: up.file_url });
+    } catch (e) { return json({ error: 'subir', detalle: String(e).slice(0, 300) }); }
+  }
+
   // tope DIARIO (si por lo que sea no hay KV, no se bloquea: la contraseña y la caducidad siguen).
   // Un contador por día, p. ej. 'rash-foto-dia-2026-12-11'; se borra solo a las 48 h (no deja basura en el KV).
   const KV = env.INVENTA_KV;
   if (KV){
-    const dia = 'rash-foto-dia-' + new Date().toISOString().slice(0, 10);
+    const dia = (esVideo ? 'rash-video-dia-' : 'rash-foto-dia-') + new Date().toISOString().slice(0, 10);
     const n = parseInt((await KV.get(dia)) || '0', 10);
-    if (n >= TOPE_DIA) return json({ error: 'tope', mensaje: 'Tope de ' + TOPE_DIA + ' imágenes por día alcanzado. Mañana vuelve a funcionar.' }, 429);
+    const tope = esVideo ? TOPE_VIDEO_DIA : TOPE_DIA;
+    if (n >= tope) return json({ error: 'tope', mensaje: 'Tope de ' + tope + (esVideo ? ' vídeos' : ' imágenes') + ' por día alcanzado. Mañana vuelve a funcionar.' }, 429);
     await KV.put(dia, String(n + 1), { expirationTtl: 172800 });
   }
 
@@ -79,6 +114,27 @@ export async function onRequestPost({ request, env }){
   if (!b || !b.prompt) return json({ error: 'sin_prompt' }, 400);
 
   const H = { 'Authorization': 'Key ' + env.FAL_KEY, 'Content-Type': 'application/json' };
+  if (esVideo){
+    // VÍDEO (13-12): arranca de UNA foto (URL; la de ?tipo=subir) y va SIN sonido.
+    if (!b.start_image_url) return json({ error: 'sin_foto' }, 400);
+    const seg = Math.min(10, Math.max(3, parseInt(b.duration || '5', 10) || 5));   // 3-10 s (se paga por segundo)
+    const subV = await fetch('https://queue.fal.run/' + MODELO_VIDEO, {
+      method: 'POST', headers: H,
+      body: JSON.stringify({
+        prompt: b.prompt,
+        start_image_url: b.start_image_url,
+        duration: String(seg),
+        generate_audio: false,                     // ojo: fal lo trae ENCENDIDO si no se dice (y cuesta más)
+        negative_prompt: b.negative_prompt || 'blur, distort, and low quality',
+        cfg_scale: typeof b.cfg_scale === 'number' ? b.cfg_scale : 0.5
+      })
+    });
+    if (!subV.ok) return json({ error: 'fal_' + subV.status, detalle: (await subV.text().catch(() => '')).slice(0, 300) });
+    const jobV = await subV.json().catch(() => null);
+    if (!jobV || !jobV.status_url) return json({ error: 'cola', detalle: jobV });
+    return json(await espera(jobV, H, 12000));
+  }
+
   const sub = await fetch('https://queue.fal.run/' + MODELO, {
     method: 'POST', headers: H,
     body: JSON.stringify({
@@ -103,7 +159,8 @@ export async function onRequestGet({ request, env }){
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({ error: 'sin_id' }, 400);
   const H = { 'Authorization': 'Key ' + env.FAL_KEY };
-  const base = 'https://queue.fal.run/' + APP + '/requests/' + encodeURIComponent(id);
+  const app = new URL(request.url).searchParams.get('tipo') === 'video' ? APP_VIDEO : APP;   // 13-12: vídeo = ?tipo=video
+  const base = 'https://queue.fal.run/' + app + '/requests/' + encodeURIComponent(id);
   const st = await fetch(base + '/status', { headers: H }).then(r => r.json()).catch(() => null);
   if (!st) return json({ error: 'estado' });
   if (st.status !== 'COMPLETED') return json({ pending: true, request_id: id, estado: st.status });
