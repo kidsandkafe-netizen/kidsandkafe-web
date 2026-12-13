@@ -36,6 +36,7 @@ const MODELO_VIDEO = 'fal-ai/kling-video/v3/pro/image-to-video';
 const APP_VIDEO = 'fal-ai/kling-video';
 // VOZ en español (ElevenLabs) y HABLA (Kling Avatar: una foto + un audio = la persona hablando con la boca sincronizada)
 const MODELO_VOZ = 'fal-ai/elevenlabs/tts/multilingual-v2';
+const MODELO_VOZ_V3 = 'fal-ai/elevenlabs/tts/eleven-v3';
 const APP_VOZ = 'fal-ai/elevenlabs';
 const MODELO_HABLA = 'fal-ai/kling-video/ai-avatar/v2/standard';
 const APP_HABLA = 'fal-ai/kling-video';
@@ -96,17 +97,19 @@ export async function onRequestPost({ request, env }){
   const H = { 'Authorization': 'Key ' + env.FAL_KEY, 'Content-Type': 'application/json' };
 
   if (esVoz){
-    const subA = await fetch('https://queue.fal.run/' + MODELO_VOZ, {
+    // b.modelo === 'v3' → ElevenLabs v3 (más expresivo, admite etiquetas como [pausa]); por defecto v2
+    const esV3 = b.modelo === 'v3';
+    const cuerpoVoz = esV3
+      ? { text: String(b.text).slice(0, 2500), voice: b.voice || 'Aria', language_code: 'es',
+          stability: typeof b.stability === 'number' ? b.stability : 0.5 }
+      : { text: String(b.text).slice(0, 2500), voice: b.voice || 'Aria', language_code: 'es',
+          stability: typeof b.stability === 'number' ? b.stability : 0.55,
+          similarity_boost: 0.75,
+          style: typeof b.style === 'number' ? b.style : 0.25,
+          speed: typeof b.speed === 'number' ? Math.min(1.2, b.speed) : 1 };
+    const subA = await fetch('https://queue.fal.run/' + (esV3 ? MODELO_VOZ_V3 : MODELO_VOZ), {
       method: 'POST', headers: H,
-      body: JSON.stringify({
-        text: String(b.text).slice(0, 2500),
-        voice: b.voice || 'Aria',
-        language_code: 'es',
-        stability: typeof b.stability === 'number' ? b.stability : 0.55,
-        similarity_boost: 0.75,
-        style: typeof b.style === 'number' ? b.style : 0.25,
-        speed: typeof b.speed === 'number' ? Math.min(1.2, b.speed) : 1
-      })
+      body: JSON.stringify(cuerpoVoz)
     });
     if (!subA.ok) return json({ error: 'fal_' + subA.status, detalle: (await subA.text().catch(() => '')).slice(0, 300) });
     const jobA = await subA.json().catch(() => null);
@@ -137,7 +140,7 @@ export async function onRequestPost({ request, env }){
         prompt: b.prompt,
         start_image_url: b.start_image_url,
         duration: String(seg),
-        generate_audio: false,
+        generate_audio: b.audio === true,   // true → Kling genera también la voz (el diálogo va entre comillas en el prompt)
         negative_prompt: b.negative_prompt || 'blur, distort, and low quality',
         cfg_scale: 0.5
       })
