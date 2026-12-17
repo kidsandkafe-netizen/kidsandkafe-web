@@ -300,3 +300,75 @@ function suscribirBoletin(e){e.preventDefault();var em=document.getElementById('
     window.KKCookies={ reset:function(){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } };
   } catch(err){ /* si algo falla, la web sigue igual */ }
 })();
+
+/* ╔══ NAVIDAD 2026-27 · franja de cierres + avisos con fecha (17-dic-2026) ══╗
+   ║ · Franja verde fina arriba, dentro del menú; se esconde al bajar.      ║
+   ║ · Se quita SOLA el 7-ene-2027. No sale en cumpleaños. En casal, sin    ║
+   ║   enlace (ya estás en el Christmas Camp).                              ║
+   ║ · .xnote (contacto) y .xfaq (FAQ de inicio) llevan data-hasta y se     ║
+   ║   quitan solos en esa fecha. Solo esas dos clases: los data-hasta de   ║
+   ║   talleres/actividades siguen con su propio script.                    ║
+   ║ · Aislado en su propio try/catch: si algo falla, la web sigue igual.   ║
+   ╚════════════════════════════════════════════════════════════════════════╝ */
+(function(){
+  try {
+    var ahora=Date.now();
+
+    // 1) Avisos escritos en la página: se quitan solos en su fecha
+    document.querySelectorAll('.xnote[data-hasta], .xfaq[data-hasta]').forEach(function(el){
+      var h=Date.parse(el.getAttribute('data-hasta'));
+      if(!isNaN(h) && ahora>h) el.remove();
+    });
+
+    // 2) La franja de arriba
+    var HASTA=Date.parse('2027-01-07T00:00:00+01:00');
+    if(ahora>HASTA) return;
+    var p=location.pathname;
+    if(/cumpleanos/.test(p)) return;
+    var hdr=document.getElementById('hdr');
+    if(!hdr || hdr.querySelector('.xbar')) return;
+    var lang=/\/en\//.test(p)?'en':(/\/ca\//.test(p)?'ca':'es');
+    var T={
+      es:{h:'Navidad:', l:' cerramos el 25 y 26 de diciembre y el 1 y 6 de enero · El resto de días, abiertos', s:' cerrado 25 y 26 dic, 1 y 6 ene'},
+      en:{h:'Christmas:', l:" we're closed on 25 and 26 December and on 1 and 6 January · Open as usual on all other days", s:' closed 25–26 Dec, 1 & 6 Jan'},
+      ca:{h:'Nadal:', l:" tanquem el 25 i 26 de desembre i l'1 i 6 de gener · La resta de dies, oberts", s:' tancat 25 i 26 des., 1 i 6 gen.'}
+    }[lang];
+
+    var st=document.createElement('style');
+    st.textContent=
+      '.xbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#1F4D36;color:#FFF7EC;font:600 13.5px/1.35 "Nunito",system-ui,sans-serif;padding:9px 16px;text-align:center}'+
+      '.xbar b{font-weight:800;color:#F3DA96}.xbar .st{color:#F3DA96;font-size:12px}'+
+      '.xbar a{color:#F3DA96;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}'+
+      '.xbar .s{display:none}'+
+      'header.scrolled .xbar{display:none}'+
+      '@media (max-width:560px){.xbar{font-size:12.5px;padding:8px 12px;gap:4px 8px}.xbar .l{display:none}.xbar .s{display:inline}}'+
+      'header .xbar{margin-top:-6px}';
+    document.head.appendChild(st);
+
+    function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt) e.textContent=txt; return e; }
+    var bar=mk('div','xbar'); bar.setAttribute('role','note');
+    bar.appendChild(mk('span','st','✦'));
+    var l=mk('span','l'); l.appendChild(mk('b','',T.h)); l.appendChild(document.createTextNode(T.l)); bar.appendChild(l);
+    var s=mk('span','s'); s.appendChild(mk('b','',T.h)); s.appendChild(document.createTextNode(T.s)); bar.appendChild(s);
+    if(!/casal/.test(p)){ var a=mk('a','','Christmas Camp →'); a.href='casal.html'; bar.appendChild(a); }
+    hdr.insertBefore(bar, hdr.firstChild);
+
+    // 3) Que el título de arriba no quede tapado: se suma el alto de la franja
+    //    al hueco superior de la primera sección (se mide, no se adivina)
+    var first=document.querySelector('.hero, .phero, .xhero, .legal-wrap');
+    if(first){
+      var pend=false;
+      var ajusta=function(){
+        var hb=bar.offsetHeight;
+        if(!hb){ pend=true; return; }   // escondida (has bajado): se ajusta al volver arriba
+        pend=false;
+        first.style.paddingTop='';
+        var base=parseFloat(getComputedStyle(first).paddingTop)||0;
+        first.style.paddingTop=(base+hb)+'px';
+      };
+      ajusta();
+      window.addEventListener('resize', ajusta);
+      window.addEventListener('scroll', function(){ if(pend) ajusta(); }, {passive:true});
+    }
+  } catch(err){ /* si algo falla, la web sigue igual */ }
+})();
