@@ -548,7 +548,7 @@
               <li><span>📸</span><span><b>Moment de fotos en família</b> amb el Pare Noel</span></li>
             </ul>
             <p class="pn-pie">Places limitades · reserva i paga a l'app de Kids&nbsp;&amp;&nbsp;Kafé (<b>Centro → Talleres</b>).</p>
-            <a class="pn-btn" id="pn-app" href="https://apps.apple.com/es/search?term=kids%20kafe" target="_blank" rel="noopener">📱 Reserva a l'app <span aria-hidden="true">→</span></a>
+            <a class="pn-btn" id="pn-app" href="https://apps.apple.com/es/app/kids-kafe/id6773033244" target="_blank" rel="noopener">📱 Reserva a l'app <span aria-hidden="true">→</span></a>
             <a class="pn-wa" href="https://wa.me/34637319226?text=Hola%21%20Vinc%20de%20la%20web%20%C2%B7%20Pare%20Noel.%20Vull%20reservar%20pla%C3%A7a%20per%20al%20diumenge%2013%20de%20desembre" target="_blank" rel="noopener">💬 Dubtes? Escriu-nos per WhatsApp</a>
             <button type="button" class="kk-sh" data-sh-url="https://www.kidsandkafe.es/ca/actividades#papa-noel" data-sh-txt="Visita del Pare Noel i el seu follet a Kids &amp; Kafé! 🎅 Diumenge 13 de desembre a les 15:30 h. Hi anem junts?" data-sh-ok="Enllaç copiat!"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14V2.8M7.8 6.8 12 2.8l4.2 4"/><path d="M9 10H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.7-1.7v-7.6a1.7 1.7 0 0 0-1.7-1.7H15"/></svg><span>Compartir amb amics</span></button>
           </div>
@@ -561,7 +561,7 @@
         if(f){ f.textContent = d>1 ? '⏳ Falten '+d+' dies' : d===1 ? '⏳ És demà!' : '🎅 És avui!'; f.style.display=''; }
         /* el botón de la app: Android → Google Play; iPhone/iPad → App Store; ordenador → la parte «Descarga la app» de Inicio */
         var a=c.querySelector('#pn-app'), ua=navigator.userAgent;
-        if(a){ if(/android/i.test(ua)) a.href='https://play.google.com/store/search?q=kids%20kafe&c=apps';
+        if(a){ if(/android/i.test(ua)) a.href='https://play.google.com/store/apps/details?id=com.kidskafe.app';
           else if(!/iphone|ipad|ipod/i.test(ua) && !(/macintosh/i.test(ua) && navigator.maxTouchPoints>1)){ a.href='/ca/#app'; a.removeAttribute('target'); } }
       })(document.getElementById('papa-noel'));</script>
 
