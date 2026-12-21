@@ -1313,6 +1313,7 @@ html.fx9 .hero-td{max-width:640px}
 /* FX9:end */
 /* ZOOM v10 (20-dic) · ordenador: la tarjeta que crece pasa delante y puede salir del marco · móvil: vista grande. Vuelta atrás: ?zoom=0 */
 #heroTd.fx .td-stage.fx-lift{overflow:visible}
+#heroTd.fx:not(.fitall) .td-stage.fx-lift{clip-path:inset(-140px 0 -180px 0)}
 #heroTd.fx .td-stage.fx-lift .td-rope{overflow:hidden}
 #heroTd .td-card.fx-up{z-index:3}
 #heroTd .td-sheet{position:fixed;inset:0;z-index:9000;margin:0;padding:0;border:0;width:auto;height:auto;max-width:none;max-height:none;background:transparent;color:inherit;overflow:visible;text-align:left;touch-action:none;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}
@@ -1401,7 +1402,7 @@ html.fx9 .hero-td{max-width:640px}
 
 /* v12c (20-dic): en móvil/tableta las 7 de «¿Qué buscáis hoy?» pasan en el tendedero detrás de las de Navidad;
    la sección de abajo no se repite. Ordenador igual. Vuelta atrás: ?t=0 */
-html.td-todas #que-buscais{display:none}
+@media (max-width:900px){html.td-todas #que-buscais{display:none}}
 .td-stk .t{position:relative;font-size:13px;font-weight:800;line-height:1.05;max-width:74px}   /* «montamos» cabe en su línea */
 
 </style>
@@ -2514,7 +2515,7 @@ var stage=document.getElementById('tdStage'), dotsBox=document.getElementById('t
 var r1=document.getElementById('tdR1'), r2=document.getElementById('tdR2'), wire=document.getElementById('tdWire'), bg=document.getElementById('tdBulbs');
 /* v12c (20-dic): en móvil/tableta el tendedero lleva TODAS: primero las de Navidad y detrás las 7 de «¿Qué buscáis hoy?»
    (van en un <template>: en ordenador ni se cargan). Las de Navidad se quitan solas (data-hasta). Vuelta atrás: ?t=0 */
-var TODAS=Q.get('t')!=='0'&&!!(window.matchMedia&&matchMedia('(max-width:900px)').matches), tpl=document.getElementById('tdMas');
+var MOV=!!(window.matchMedia&&matchMedia('(max-width:900px)').matches), TODAS=Q.get('t')!=='0', tpl=document.getElementById('tdMas');
 if(TODAS&&tpl&&tpl.content){ stage.appendChild(tpl.content.cloneNode(true)); document.documentElement.classList.add('td-todas'); }
 [].forEach.call(stage.querySelectorAll('.td-card[data-hasta]'),function(c){ if(new Date()>=new Date(c.getAttribute('data-hasta')))c.parentNode.removeChild(c); });
 var cards=[].slice.call(stage.querySelectorAll('.td-card')), N=cards.length;
@@ -2637,7 +2638,7 @@ function fitText(){
 }
 function measure(){
   W=stage.clientWidth||W;
-  var xl=FX9&&N>1&&W>=N*280+(N-1)*16;                     /* v9: tarjetas grandes cuando caben las dos */
+  var xl=FX9&&N>1&&(W>=N*280+(N-1)*16||(!MOV&&W>=560));                     /* v9: tarjetas grandes cuando caben las dos */
   if(xl!==root.classList.contains('td-xl'))root.classList.toggle('td-xl',xl);
   CW=cards[0].offsetWidth||CW;
   var f=N>1&&W>=N*CW+(N-1)*12;                    /* v12c: con 9 en el móvil nunca caben todas: una cada vez */
@@ -2777,7 +2778,7 @@ window.__t={run:function(sec){for(var k=0;k<Math.round(sec*240);k++)step(1/240);
       if(stage&&stage.classList.contains('drag')){ leave(s); return; }
       var r=s.c.getBoundingClientRect(), nx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)), ny=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
       if(!s.hov){ s.hov=true; s.c.classList.add('fx-on'); }
-      var st=ZM&&window.__t&&window.__t.st?window.__t.st():null, big=!!(st&&st.fit&&Math.abs(st.pos-(cards.length-1)/2)<.05&&Math.abs(st.vel)<.2);
+      var st=ZM&&window.__t&&window.__t.st?window.__t.st():null, big=!!(st&&Math.abs(st.vel)<.2&&(st.fit?Math.abs(st.pos-(cards.length-1)/2)<.05:Math.abs(st.pos-cards.indexOf(s.c))<.05));
       s.ty=nx*(big?4:8); s.tx=-ny*(big?2:3); s.tz=big?GROW:10;
       s.c.style.setProperty('--gx',((nx+1)*50).toFixed(1)+'%'); s.c.style.setProperty('--gy',((ny+1)*50).toFixed(1)+'%');
       kick(); });
