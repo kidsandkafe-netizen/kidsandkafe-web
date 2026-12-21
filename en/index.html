@@ -1406,6 +1406,30 @@ html.fx9 .hero-td{max-width:640px}
 /* inglés: el € va delante del número */
 .td-stk .n i,.qp-stk .n i{margin:0 1px 0 0}
 </style>
+<style>/* 21-dic: para qué es → datos → reservar · Kids Drop amarillo · 2 enteras en el ordenador */
+#heroTd .td-hd{margin:6px 0 0}
+#heroTd .td-big{font-size:42px}
+#heroTd .td-ft{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:3px;font-size:12.5px;line-height:1.3;font-weight:600;color:#F1E3D0}
+#heroTd .td-ft li{position:relative;padding-left:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#heroTd .td-ft li::before{content:"";position:absolute;left:2px;top:.34em;width:8px;height:4px;border-left:2px solid var(--td-gold);border-bottom:2px solid var(--td-gold);transform:rotate(-45deg)}
+#heroTd .td-body.kd-b{background:#F7C548;color:#2E2521}
+#heroTd .td-body.kd-b .td-nm,#heroTd .td-body.kd-b .td-big,#heroTd .td-body.kd-b .td-lead,#heroTd .td-body.kd-b .td-ft{color:#2E2521}
+#heroTd .td-body.kd-b .td-ft li::before{border-color:#2E2521}
+#heroTd .td-body.kd-b .td-cta{background:#2E2521;color:#FFF8EE}
+#heroTd .td-body.kd-b .td-stk{background:#2E2521;color:#F7C548}
+#heroTd .td-body.kd-b .td-stk::before{border-color:rgba(247,197,72,.5)}
+#heroTd .td-body.kd-b .fx-tx{display:none!important}
+[data-v=d] #heroTd .td-body.kd-b .dio::before{border-color:rgba(46,37,33,.55)}
+.td-nav{display:flex;align-items:center;justify-content:center;gap:6px}
+.td-arr{display:none;width:40px;height:40px;margin:0 6px;border-radius:50%;border:1.5px solid rgba(46,37,33,.22);background:#fff;color:#2E2521;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s}
+.td-arr svg{width:18px;height:18px}
+#heroTd.td-desk .td-arr{display:grid}
+.td-arr:hover{background:#2E2521;color:#FFF8EE;border-color:#2E2521}
+.td-arr:focus-visible{outline:3px solid #E7B24C;outline-offset:2px}
+.td-arr[aria-disabled="true"]{visibility:hidden}
+#heroTd.td-pair .td-dots button:not(.pg){display:none}
+#heroTd.td-pair.fx .td-stage.fx-lift{clip-path:inset(-140px -30px -180px -30px)}
+</style>
 </head>
 <body>
 <div id="prog"></div>
@@ -1495,8 +1519,8 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><small>from</small><span class="n"><i>€</i>50</span><small>a day</small></div>
                 <div class="td-in">
                   <span class="td-nm">Christmas Camp</span>
-                  <h3 class="td-hd"><span class="td-lead">Christmas holidays,</span> <span class="td-big">sorted</span></h3>
-                  <div class="td-mt">Ages 1 to 6</div>
+                  <h3 class="td-hd"><span class="td-big">Day camp</span> <span class="td-lead">for Christmas</span></h3>
+                  <ul class="td-ft"><li>Ages 1 to 6</li><li>9am-1pm or 9am-4pm with lunch</li></ul>
                   <a class="td-cta" href="../casal-inscripcion?lang=en">Book a place <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
@@ -1514,28 +1538,28 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><small>from</small><span class="n"><i>€</i>34</span><small>per voucher</small></div>
                 <div class="td-in">
                   <span class="td-nm">Gift voucher</span>
-                  <h3 class="td-hd"><span class="td-lead">Fewer toys, more</span> <span class="td-big">memories</span></h3>
-                  <div class="td-mt">Never expires</div>
+                  <h3 class="td-hd"><span class="td-big">Give</span> <span class="td-lead">hours of play</span></h3>
+                  <ul class="td-ft"><li>4 or 10&nbsp;hours · never expires</li><li>In an envelope or as a ticket</li></ul>
                   <a class="td-cta" href="../regalar-bono?lang=en">Give a voucher <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
             </article>
 <!--td-mas--><template id="tdMas">
-            <article class="td-card td-mas" style="--d:#24527A" aria-label="Kids Drop" data-kick="All year · Come and play">
+            <article class="td-card td-mas" style="--d:#2E2521" aria-label="Kids Drop" data-kick="All year · Come and play">
               <svg class="td-pin" viewBox="0 0 16 48" aria-hidden="true"><path d="M2.6 1.2h5v44.6c0 1-.9 1.7-2.5 1.7s-2.5-.7-2.5-1.7z" fill="#D4B184"/><path d="M8.4 1.2h5v44.6c0 1-.9 1.7-2.5 1.7s-2.5-.7-2.5-1.7z" fill="#E9CFA6"/><path d="M8 1.2v46" stroke="#B8915F" stroke-width=".7"/><path d="M4.2 6v8M11.6 30v9" stroke="#C9A372" stroke-width=".6" stroke-linecap="round"/><rect x="1.2" y="17" width="13.6" height="5.4" rx="2.7" fill="none" stroke="#8E9BA4" stroke-width="1.5"/><path d="M1.8 19.7h12.4" stroke="#C3CDD3" stroke-width="1.1"/></svg>
-              <div class="td-body">
+              <div class="td-body kd-b">
                 <div class="td-ph">
                   <img src="../img/hero.jpg" alt="Pretend-play houses" draggable="false" loading="lazy">
-                  <svg class="td-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="37" r="17"/><path d="M28 13.5h8M32 13.5V20M44.5 24.5l2.6-2.6"/><path d="M32 37V27.5M32 37l6.5 4"/><path stroke="#D4A23C" d="M5 31h7M3.5 37.5h8M6 44h6"/></svg><div class="dio" aria-hidden="true"><div class="dio-in" style="background:#1A3C59"><img class="dl flat dio-pq" style="--z:.45" src="../img/peques/kidsdrop8.webp" alt="" width="480" height="480"><i class="dio-grain"></i><i class="dio-edge"></i></div></div>
-                  <span class="td-flag">No booking</span>
+                  <svg class="td-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="37" r="17"/><path d="M28 13.5h8M32 13.5V20M44.5 24.5l2.6-2.6"/><path d="M32 37V27.5M32 37l6.5 4"/><path stroke="#D4A23C" d="M5 31h7M3.5 37.5h8M6 44h6"/></svg><div class="dio" aria-hidden="true"><div class="dio-in" style="background:#E8B23A"><img class="dl flat dio-pq" style="--z:.45" src="../img/peques/kidsdrop8.webp" alt="" width="480" height="480"><i class="dio-grain"></i><i class="dio-edge"></i></div></div>
+                  <span class="td-flag">Open 7 days</span>
                   <button class="td-sh kk-sh" type="button" aria-label="Share Kids Drop" data-sh-url="https://www.kidsandkafe.es/en/kids-drop" data-sh-txt="Kids Drop at Kids &amp; Kafé: drop-in childcare by the hour, no booking 👶 Shall we try it?" data-sh-ok="Link copied!"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6"/></svg></button>
                 </div>
-                <div class="td-stk"><span class="n">−50<i>%</i></span><small>2nd sibling</small></div>
+                <div class="td-stk"><span class="n"><i>€</i>15</span><small>an hour</small></div>
                 <div class="td-in">
                   <span class="td-nm">Kids Drop</span>
-                  <h3 class="td-hd"><span class="td-lead">Childcare,</span> <span class="td-big">right away</span></h3>
-                  <div class="td-mt">By the hour</div>
-                  <a class="td-cta" href="kids-drop">See opening hours <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                  <h3 class="td-hd"><span class="td-big">Childcare</span> <span class="td-lead">by the hour</span></h3>
+                  <ul class="td-ft"><li>Ages 1 to 8, with monitors</li><li>2nd sibling −50&nbsp;%</li></ul>
+                  <a class="td-cta" href="kids-drop">Book now <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
             </article>
@@ -1550,8 +1574,8 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><span class="n"><i>€</i>85</span><small>per pass</small></div>
                 <div class="td-in">
                   <span class="td-nm">10-hour pass</span>
-                  <h3 class="td-hd"><span class="td-lead">An hour costs just</span> <span class="td-big">€8.50</span></h3>
-                  <div class="td-mt">Never expires · 2&nbsp;adults&nbsp;free</div>
+                  <h3 class="td-hd"><span class="td-big">Free play</span> <span class="td-lead">whenever you like</span></h3>
+                  <ul class="td-ft"><li>An hour works out at €8.50</li><li>Never expires · 2&nbsp;adults free</li></ul>
                   <a class="td-cta" href="https://wa.me/34637319226?text=Hi!%20I%27d%20like%20the%2010-hour%20pass" target="_blank" rel="noopener">Get the pass <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
@@ -1568,8 +1592,8 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><span class="n"><i>€</i>49</span><small>a month</small></div>
                 <div class="td-in">
                   <span class="td-nm">After-school</span>
-                  <h3 class="td-hd"><span class="td-lead">English,</span> <span class="td-big">through play</span></h3>
-                  <div class="td-mt">Mon or Tue · 5-6&nbsp;pm · From&nbsp;P3</div>
+                  <h3 class="td-hd"><span class="td-big">English</span> <span class="td-lead">through play</span></h3>
+                  <ul class="td-ft"><li>Monday or Tuesday, 5-6&nbsp;pm</li><li>From P3 · small groups</li></ul>
                   <a class="td-cta" href="../extraescolar-inscripcion.html?lang=en">Register <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
@@ -1585,9 +1609,9 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><small>from</small><span class="n"><i>€</i>85</span></div>
                 <div class="td-in">
                   <span class="td-nm">Baby Explorer</span>
-                  <h3 class="td-hd"><span class="td-lead">Early stimulation,</span> <span class="td-big">every morning</span></h3>
-                  <div class="td-mt">Ages 0 to 3</div>
-                  <a class="td-cta" href="baby-explorer">See Baby Explorer <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                  <h3 class="td-hd"><span class="td-big">Early learning</span> <span class="td-lead">ages 0 to 3</span></h3>
+                  <ul class="td-ft"><li>Mornings, 10am-2pm</li><li>An alternative to nursery</li></ul>
+                  <a class="td-cta" href="baby-explorer">Book a place <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
             </article>
@@ -1599,11 +1623,11 @@ html.fx9 .hero-td{max-width:640px}
                   <svg class="td-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50.6 6.6L36.6 20.6L39.4 23.4L53.4 9.4Z"/><path d="M35.5 19.5L40.5 24.5L35.5 29.5L30.5 24.5Z"/><path fill="#D4A23C" d="M30.5 24.5C26 29 22 35 19 42C26 39 31.5 34 35.5 29.5Z"/><path stroke="#D4A23C" d="M9 54c6-5 12-5 18 0s12 5 18 0"/></svg><div class="dio" aria-hidden="true"><div class="dio-in" style="background:#2D4220"><img class="dl flat dio-pq" style="--z:.45" src="../img/peques/talleres8.webp" alt="" width="480" height="480"><i class="dio-grain"></i><i class="dio-edge"></i></div></div>
                   <button class="td-sh kk-sh" type="button" aria-label="Share Workshops" data-sh-url="https://www.kidsandkafe.es/en/talleres" data-sh-txt="Kids' workshops at Kids &amp; Kafé (Les Corts) 🎨 Art, music, cooking and much more, from 6 months to 7 years. Shall we sign up?" data-sh-ok="Link copied!"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6"/></svg></button>
                 </div>
-                <div class="td-in">
+                <div class="td-stk"><small>from</small><span class="n"><i>€</i>25</span></div><div class="td-in">
                   <span class="td-nm">Workshops</span>
-                  <h3 class="td-hd"><span class="td-lead">Let's get</span> <span class="td-big">creative</span></h3>
-                  <div class="td-mt">Art, music and cooking</div>
-                  <a class="td-cta" href="talleres">See workshops <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                  <h3 class="td-hd"><span class="td-big">Art, music</span> <span class="td-lead">and cooking</span></h3>
+                  <ul class="td-ft"><li>6 months to 7&nbsp;years</li><li>A new programme every month</li></ul>
+                  <a class="td-cta" href="talleres">Book a place <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
             </article>
@@ -1619,15 +1643,15 @@ html.fx9 .hero-td{max-width:640px}
                 <div class="td-stk"><span class="t">We set it all up</span></div>
                 <div class="td-in">
                   <span class="td-nm">Birthdays</span>
-                  <h3 class="td-hd"><span class="td-lead">Their party, just for</span> <span class="td-big">you</span></h3>
-                  <div class="td-mt">Any theme · Cake included</div>
+                  <h3 class="td-hd"><span class="td-big">Their party</span> <span class="td-lead">just for you</span></h3>
+                  <ul class="td-ft"><li>Any theme</li><li>Cake included</li></ul>
                   <a class="td-cta" href="cumpleanos">Book your date <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
               </div>
             </article>
             </template><!--/td-mas-->
           </div>
-          <div class="td-dots" id="tdDots"></div>
+          <div class="td-nav"><button type="button" class="td-arr" id="tdPrev" aria-label="Previous cards"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="td-dots" id="tdDots"></div><button type="button" class="td-arr" id="tdNext" aria-label="More cards"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
         </div>
         <div class="hero-cta" data-rv data-delay="3">
           <a href="contacto#app" class="btn btn-pink">Book in the app →</a>
@@ -2521,10 +2545,11 @@ if(!N){ root.style.display='none'; return; }
 var kt=root.querySelector('.td-kt'), kk=root.querySelector('.td-kick');
 function kickTo(c){ if(!c||!kt)return; var t=c.getAttribute('data-kick'); if(t&&kt.textContent!==t)kt.textContent=t;   /* la etiqueta dice de qué grupo es */
   kk.style.setProperty('--kk',c.style.getPropertyValue('--d')); }
+function kickPair(a,b){ var ta=a.getAttribute('data-kick')||'', tb=b.getAttribute('data-kick')||''; if(!kt||ta===tb){ kickTo(a); return; } var pa=ta.split(' · '), pb=tb.split(' · '); if(pa.length>1&&pb.length>1&&pa[0]===pb[0]){ var r2=pb.slice(1).join(' · '), t=pa[0]+' · '+pa.slice(1).join(' · ')+' and '+r2.charAt(0).toLowerCase()+r2.slice(1); if(kt.textContent!==t)kt.textContent=t; kk.style.setProperty('--kk',a.style.getPropertyValue('--d')); } else kickTo(a); }
 var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 var NAVIDAD=new Date()<=new Date(2027,0,6,23,59);          /* bombillas hasta Reyes */
 var R0=22,SAG=36,K=0.18,DAMP=5,MAXA=0.3,SOFT=0.12,G=9810,S=268,CW=250;
-var W=stage.clientWidth||560, FIT=false, REST=0, fontsOk=false;
+var W=stage.clientWidth||560, FIT=false, REST=0, fontsOk=false, DESK=false, PAIR=false;
 
 /* cuenta atrás en la etiqueta del camp */
 function dias(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((d-t)/864e5);}
@@ -2537,10 +2562,19 @@ function dias(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Da
 cards.forEach(function(c,i){ var b=document.createElement('button'); b.type='button';
   b.setAttribute('aria-label','See '+(c.getAttribute('aria-label')||('card '+(i+1))));
   b.style.setProperty('--d',c.style.getPropertyValue('--d'));   /* v12c: el punto activo con el color de su grupo */
-  b.addEventListener('click',function(){ go(i); }); dotsBox.appendChild(b); });
+  b.addEventListener('click',function(){ go(PAIR?Math.min(i,N-2)+0.5:i); }); dotsBox.appendChild(b); });
 var dotEls=[].slice.call(dotsBox.children), curDot=-1;
+var prevB=document.getElementById('tdPrev'), nextB=document.getElementById('tdNext');   /* 21-dic: ordenador de 2 en 2 */
+function NP(){ return Math.max(1,Math.ceil(N/2)); }
+function pagePos(j){ return Math.max(0.5,Math.min(2*j+0.5,N-1.5)); }
+function nearPage(p){ var best=0,bd=1e9; for(var j=0;j<NP();j++){ var d=Math.abs(pagePos(j)-p); if(d<bd){bd=d;best=j;} } return best; }
+function curIdx(){ if(PAIR) return Math.round(pagePos(nearPage(pos))-0.5); return Math.max(0,Math.min(N-1,Math.round(pos))); }
+function markPages(){ var on={}; if(PAIR)for(var j=0;j<NP();j++)on[Math.round(pagePos(j)-0.5)]=1; dotEls.forEach(function(d,k){ d.classList.toggle('pg',!!on[k]); }); }
+function tdArrows(){ if(!prevB||!nextB)return; var t=traj?traj.to:pos,a,b; if(PAIR){ var j=nearPage(t); a=j<=0; b=j>=NP()-1; } else { var i=Math.round(t); a=i<=0; b=i>=N-1; } prevB.setAttribute('aria-disabled',a?'true':'false'); nextB.setAttribute('aria-disabled',b?'true':'false'); }
+function step1(dir){ var t=traj?traj.to:pos; if(PAIR){ var j=Math.max(0,Math.min(NP()-1,nearPage(t)+dir)); go(pagePos(j)); } else go(Math.round(t)+dir); tdArrows(); }
+if(prevB)prevB.addEventListener('click',function(){ step1(-1); }); if(nextB)nextB.addEventListener('click',function(){ step1(1); });
 function setDots(i){ if(FIT||i===curDot) return; curDot=i;
-  dotEls.forEach(function(d,k){ d.classList.toggle('on',k===i); d.setAttribute('aria-current',k===i?'true':'false'); }); kickTo(cards[i]); }
+  dotEls.forEach(function(d,k){ d.classList.toggle('on',k===i); d.setAttribute('aria-current',k===i?'true':'false'); }); if(PAIR&&cards[i+1])kickPair(cards[i],cards[i+1]); else kickTo(cards[i]); tdArrows(); }
 
 /* física (la misma del tendedero que te gustó) */
 var sw=cards.map(function(c,i){var T=1.05*(1+0.045*Math.sin(i*2.3));return {a:0,w:0,k:Math.pow(2*Math.PI/T,2)};});
@@ -2550,7 +2584,7 @@ var pos=0,vel=0,acc=0,drag=null,traj=null,running=false,last=0,blockUntil=0,sett
 
 function yr(x){var u=(x-W/2)/(W/2+70);u=Math.max(-1.3,Math.min(1.3,u));return R0+SAG*(1-u*u);}
 function plan(target,T){var p0=pos,v0=vel,a0=0,d=target-p0;traj={t:0,T:T,to:target,c:[p0,v0,a0/2,(20*d-12*v0*T-3*a0*T*T)/(2*T*T*T),(-30*d+16*v0*T+3*a0*T*T)/(2*Math.pow(T,4)),(12*d-6*v0*T-a0*T*T)/(2*Math.pow(T,5))]};wake();}
-function go(i){ if(FIT){ plan(REST,RM?0.35:0.6); return; }
+function go(i){ if(FIT){ plan(REST,RM?0.35:0.6); return; } if(PAIR){ i=(i%1)?Math.max(0.5,Math.min(N-1.5,i)):pagePos(Math.min(Math.floor(i/2),NP()-1)); }
   i=Math.max(0,Math.min(N-1,i)); var d=Math.abs(i-pos); plan(i,RM?0.35:Math.min(1.3,0.55+0.2*d)); }
 function step(h){
   if(drag&&drag.on){var wd=28,a=wd*wd*(drag.f-pos)-2*wd*vel;a=Math.max(-40,Math.min(40,a));vel+=a*h;pos+=vel*h;acc=a;}
@@ -2570,8 +2604,9 @@ function bulbEl(n){ var g=document.createElementNS('http://www.w3.org/2000/svg',
   g.innerHTML='<ellipse class="gl" cx="0" cy="10.5" rx="6.6" ry="8.2"/><rect x="-2" y=".6" width="4" height="4.6" rx="1" fill="#2F5A44"/><ellipse class="bl" cx="0" cy="10.4" rx="3.4" ry="5.1"/><circle cx="-1.1" cy="8.4" r="1.05" fill="#fff" opacity=".8"/>';
   g.querySelector('.gl').style.animationDelay=(-(n*0.83)%2.6).toFixed(2)+'s'; bg.appendChild(g);return g; }
 function soft(a,m){return m*Math.tanh(a/m);}
+var visOp=[]; function tdVis(i,x){ var o=1; if(DESK){ var l=Math.max(0,x-CW/2), r=Math.min(W,x+CW/2), f=Math.max(0,r-l)/CW; o=Math.round(Math.max(0,Math.min(1,(f-0.6)/0.4))*100)/100; } if(visOp[i]!==o){ visOp[i]=o; cards[i].style.opacity=o<1?String(o):''; cards[i].style.pointerEvents=o<0.05?'none':''; } }
 function render(){ var px=pos*S,i;
-  for(i=0;i<N;i++){ var x=W/2+(i-pos)*S,y=yr(x)+2; cards[i].style.transform='translate3d('+(x-CW/2).toFixed(2)+'px,'+(y+4).toFixed(2)+'px,0) rotate('+(-soft(sw[i].a,SOFT)).toFixed(4)+'rad)'; if(window.__dio)window.__dio(cards[i],-soft(sw[i].a,SOFT)); }
+  for(i=0;i<N;i++){ var x=W/2+(i-pos)*S,y=yr(x)+2; cards[i].style.transform='translate3d('+(x-CW/2).toFixed(2)+'px,'+(y+4).toFixed(2)+'px,0) rotate('+(-soft(sw[i].a,SOFT)).toFixed(4)+'rad)'; if(window.__dio)window.__dio(cards[i],-soft(sw[i].a,SOFT)); tdVis(i,x); }
   r2.style.strokeDashoffset=px.toFixed(1); if(!NAVIDAD)return;
   var j0=Math.floor((px-30)/BD),j1=Math.ceil((px+W+30)/BD),k=0,deg=(-soft(bulb.a,0.2)*57.3).toFixed(2);
   for(var j=j0;j<=j1;j++){ var bx=j*BD-px; var near=false;for(i=0;i<N;i++){if(Math.abs(W/2+(i-pos)*S-bx)<13){near=true;break;}} if(near)continue;
@@ -2582,16 +2617,17 @@ function render(){ var px=pos*S,i;
 function popEl(el){ if(!el)return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function pop(t){ if(RM)return;
   if(FIT){ if(prevSettled==='all')return; prevSettled='all'; cards.forEach(function(c,k){ setTimeout(function(){ popEl(c.querySelector('.td-stk')); },k*120); }); return; }
-  if(t!==Math.round(t)||t===prevSettled)return; prevSettled=t; popEl(cards[t].querySelector('.td-stk')); }
+  if(PAIR){ if(t===prevSettled)return; prevSettled=t; var a0=Math.floor(t); if(cards[a0])popEl(cards[a0].querySelector('.td-stk')); if(cards[a0+1])setTimeout(function(){ popEl(cards[a0+1].querySelector('.td-stk')); },120); return; }
+if(t!==Math.round(t)||t===prevSettled)return; prevSettled=t; popEl(cards[t].querySelector('.td-stk')); }
 function frame(now){ var dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now; var n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
-  for(var k=0;k<n;k++)step(h); render(); setDots(Math.max(0,Math.min(N-1,Math.round(pos)))); if(settled!==null){pop(settled);settled=null;}
+  for(var k=0;k<n;k++)step(h); render(); setDots(curIdx()); if(settled!==null){pop(settled);settled=null;}
   if(moving())requestAnimationFrame(frame);else running=false; }
 function wake(){if(!running){running=true;last=performance.now();requestAnimationFrame(frame);}}
 
 /* arrastrar con el dedo o el ratón */
 function rb(p){
   if(FIT){ var e=p-REST,s=e<0?-1:1; return REST+0.35*s*(1-1/(1+Math.abs(e)*0.9)); }
-  if(p<0)return -0.35*(1-1/(1-p*0.9)); if(p>N-1){var x=p-(N-1);return N-1+0.35*(1-1/(1+x*0.9));} return p; }
+  var lo=PAIR?0.5:0, hi=PAIR?N-1.5:N-1; if(p<lo)return lo-0.35*(1-1/(1+(lo-p)*0.9)); if(p>hi){var x=p-hi;return hi+0.35*(1-1/(1+x*0.9));} return p; }
 stage.addEventListener('pointerdown',function(e){ if(e.button&&e.button!==0)return; drag={id:e.pointerId,x:e.clientX,y:e.clientY,p0:pos,f:pos,on:false,t:performance.now(),hist:[]}; });
 stage.addEventListener('pointermove',function(e){ var d=drag;if(!d||e.pointerId!==d.id)return; var dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.on){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return;} if(Math.abs(dx)<8)return;
@@ -2603,14 +2639,15 @@ function release(e){ var d=drag;if(!d||e.pointerId!==d.id)return; drag=null;stag
   var v=0,hs=d.hist;
   if(hs.length>1){var a=hs[0],b=hs[hs.length-1],dt=(b[0]-a[0])/1000;if(dt>0.012)v=(b[1]-a[1])/dt;}
   if(performance.now()-(hs.length?hs[hs.length-1][0]:0)>90)v=0;
-  var base=Math.round(d.p0),tgt=Math.round(pos+v*0.16); tgt=Math.max(base-2,Math.min(base+2,tgt)); vel=Math.max(-9,Math.min(9,vel)); go(tgt); }
+  if(PAIR){ var j0=nearPage(d.p0), dp=(pos+v*0.16)-pagePos(j0), j1=Math.max(0,Math.min(NP()-1,j0+(dp>0.35?1:dp<-0.35?-1:0))); vel=Math.max(-9,Math.min(9,vel)); go(pagePos(j1)); return; }
+var base=Math.round(d.p0),tgt=Math.round(pos+v*0.16); tgt=Math.max(base-2,Math.min(base+2,tgt)); vel=Math.max(-9,Math.min(9,vel)); go(tgt); }
 stage.addEventListener('pointerup',release); stage.addEventListener('pointercancel',release);
 
 /* tocar la tarjeta: en móvil se abre en grande AL PRIMER TOQUE (también la de al lado o mientras se mueve);
    en el ordenador abre su página */
 stage.addEventListener('click',function(e){
   if(performance.now()<blockUntil){e.preventDefault();e.stopPropagation();return;}
-  var c=e.target.closest('.td-card');if(!c)return; var i=cards.indexOf(c), centro=FIT||i===Math.round(pos);
+  var c=e.target.closest('.td-card');if(!c)return; var i=cards.indexOf(c), centro=FIT||(PAIR?Math.abs(i-pos)<0.6:i===Math.round(pos));
   if(e.target.closest('.kk-sh'))return;             /* compartir: lo hace el aviso de arriba */
   if(centro&&e.target.closest('a'))return;          /* el botón de la del centro va directo a su página */
   e.preventDefault();
@@ -2619,7 +2656,7 @@ stage.addEventListener('click',function(e){
   e.stopPropagation();
   if(!centro)return;                                /* sin vista grande: solo la trae al centro */
   var a=c.querySelector('.td-cta'); if(a)location.href=a.href; },true);
-stage.addEventListener('focusin',function(e){ if(FIT)return; var c=e.target.closest('.td-card');if(c){var i=cards.indexOf(c);if(i!==Math.round(pos))go(i);} });
+stage.addEventListener('focusin',function(e){ if(FIT)return; var c=e.target.closest('.td-card');if(c){var i=cards.indexOf(c);if(PAIR?Math.abs(i-pos)>0.6:i!==Math.round(pos))go(i);} });
 
 /* ordenador = las dos a la vez · móvil = una cada vez */
 function fitText(){
@@ -2636,26 +2673,27 @@ function fitText(){
 }
 function measure(){
   W=stage.clientWidth||W;
-  var xl=FX9&&N>1&&(W>=N*280+(N-1)*16||(!MOV&&W>=560));                     /* v9: tarjetas grandes cuando caben las dos */
+  var xl=FX9&&N>1&&(W>=N*280+(N-1)*16||(!MOV&&W>=586));                     /* v9: tarjetas grandes cuando caben las dos */
   if(xl!==root.classList.contains('td-xl'))root.classList.toggle('td-xl',xl);
   CW=cards[0].offsetWidth||CW;
   var f=N>1&&W>=N*CW+(N-1)*12;                    /* v12c: con 9 en el móvil nunca caben todas: una cada vez */
   S=f?Math.min(CW+18,(W-CW-12)/(N-1)):CW+18;   /* ordenador: las dos caben en la columna */
   if(f!==FIT){ FIT=f; REST=FIT?(N-1)/2:0; root.classList.toggle('fitall',FIT); curDot=-1; prevSettled=null;
     if(!(drag&&drag.on)){ traj=null; vel=0; pos=FIT?REST:0; } }
-  ropePath(); render(); setDots(Math.max(0,Math.min(N-1,Math.round(pos))));
+var dk=!MOV&&!FIT, pr=dk&&N>2&&W>=2*CW+26; if(dk!==DESK||pr!==PAIR){ DESK=dk; PAIR=pr; root.classList.toggle('td-desk',DESK); root.classList.toggle('td-pair',PAIR); markPages(); curDot=-1; prevSettled=null; visOp=[]; if(!(drag&&drag.on)){ traj=null; vel=0; pos=PAIR?pagePos(nearPage(pos)):Math.max(0,Math.min(N-1,Math.round(pos))); } } tdArrows();
+  ropePath(); render(); setDots(curIdx());
   if(fontsOk)fitText();
 }
 window.addEventListener('resize',measure);
 document.addEventListener('visibilitychange',function(){last=performance.now();});
 
 measure();
-var T0=FIT?REST:0;
+var T0=FIT?REST:(PAIR?0.5:0);
 pos=(RM||SHOT)?T0:T0-1; render();                  /* entran colgando desde un lado */
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
   fontsOk=true; fitText();
-  if(RM||SHOT){ pos=FIT?REST:0; vel=0; render(); return; }
-  setTimeout(function(){ plan(FIT?REST:0,0.9); },150);
+  if(RM||SHOT){ pos=T0; vel=0; render(); return; }
+  setTimeout(function(){ plan(T0,0.9); },150);
 });
 /* v9b (20-dic): Safari da «fuentes listas» antes de que llegue la Bricolage (va por @import);
    ajustaba la palabra grande con la letra de repuesto y luego se salía («recuerdo|s»). Reajustar cuando llega. */
@@ -2665,8 +2703,8 @@ pos=(RM||SHOT)?T0:T0-1; render();                  /* entran colgando desde un l
   window.addEventListener('load',refit); setTimeout(refit,1200); })();
 
 /* para probar */
-window.__t={run:function(sec){for(var k=0;k<Math.round(sec*240);k++)step(1/240);render();setDots(Math.max(0,Math.min(N-1,Math.round(pos))));if(settled!==null){pop(settled);settled=null;}},
-  step:step,st:function(){return {pos:pos,vel:vel,fit:FIT,W:W,sw:sw.map(function(s){return s.a;}),b:bulb.a};},go:go,plan:plan,fit:fitText,
+window.__t={run:function(sec){for(var k=0;k<Math.round(sec*240);k++)step(1/240);render();setDots(curIdx());if(settled!==null){pop(settled);settled=null;}},
+  step:step,st:function(){return {pos:pos,vel:vel,fit:FIT,pair:PAIR,desk:DESK,W:W,sw:sw.map(function(s){return s.a;}),b:bulb.a};},go:go,plan:plan,fit:fitText,
   set:function(p){pos=p;vel=0;traj=null;sw.forEach(function(s){s.a=0;s.w=0;});render();}};
 })();
 /* DIO */
@@ -2776,7 +2814,7 @@ window.__t={run:function(sec){for(var k=0;k<Math.round(sec*240);k++)step(1/240);
       if(stage&&stage.classList.contains('drag')){ leave(s); return; }
       var r=s.c.getBoundingClientRect(), nx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)), ny=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
       if(!s.hov){ s.hov=true; s.c.classList.add('fx-on'); }
-      var st=ZM&&window.__t&&window.__t.st?window.__t.st():null, big=!!(st&&Math.abs(st.vel)<.2&&(st.fit?Math.abs(st.pos-(cards.length-1)/2)<.05:Math.abs(st.pos-cards.indexOf(s.c))<.05));
+      var st=ZM&&window.__t&&window.__t.st?window.__t.st():null, big=!!(st&&Math.abs(st.vel)<.2&&(st.fit?Math.abs(st.pos-(cards.length-1)/2)<.05:Math.abs(st.pos-cards.indexOf(s.c))<(st.pair?.55:.05)));
       s.ty=nx*(big?4:8); s.tx=-ny*(big?2:3); s.tz=big?GROW:10;
       s.c.style.setProperty('--gx',((nx+1)*50).toFixed(1)+'%'); s.c.style.setProperty('--gy',((ny+1)*50).toFixed(1)+'%');
       kick(); });
@@ -2805,7 +2843,8 @@ window.__t={run:function(sec){for(var k=0;k<Math.round(sec*240);k++)step(1/240);
     sweep(s.sh,[{transform:'translateX(0)'},{transform:'translateX(360%)'}],900,650); }
   function idle(){ return !d.hidden&&vis&&!(stage&&stage.classList.contains('drag'))&&!S.some(function(s){return s.hov;}); }
   function pick(){ var st=window.__t&&window.__t.st?window.__t.st():null;
-    if(st&&!st.fit)return S[Math.max(0,Math.min(S.length-1,Math.round(st.pos)))];
+    if(st&&st.pair)return S[Math.max(0,Math.min(S.length-1,Math.floor(st.pos)+((turn++)%2)))];
+if(st&&!st.fit)return S[Math.max(0,Math.min(S.length-1,Math.round(st.pos)))];
     return S[(turn++)%S.length]; }
   function cycle(){ if(idle())shine(pick()); setTimeout(cycle,9000); }
   (d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve()).then(function(){ setTimeout(function(){
