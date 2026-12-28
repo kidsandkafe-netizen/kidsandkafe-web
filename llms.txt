@@ -90,11 +90,12 @@ en servicios):
 - Plan mensual: 120€
 - Plan anual: 980€
 
-Baby Explorers® (estimulación temprana, 0 a 3 años, mañanas de 10:00 a 14:00 con
-monitora especializada):
-- Plan mensual: 140€
-- Bono 5 sesiones: 85€
-- Bono 10 sesiones: 130€
+Baby Explorers® (mañanas para bebés de 4 meses a 2 años, de lunes a viernes de 10:00
+a 14:00, con un taller sensorial diferente cada día a las 10:30; el bebé viene con su
+familia):
+- Taller suelto sin bono: 20€ (reserva por WhatsApp)
+- Bono 5 horas: 98€ (acceso de 10:00 a 14:00 y taller incluido; se compra en la app)
+- Bono 10 horas: 170€
 
 Talleres para niños (arte, música, cocina, oficios y juego simbólico, estimulación
 cognitiva y talleres sensoriales):
@@ -160,8 +161,8 @@ Precios sujetos a posibles cambios; consultar por WhatsApp.
 - [Talleres](https://www.kidsandkafe.es/talleres): talleres para niños, aprender jugando.
 - [Actividades](https://www.kidsandkafe.es/actividades): extraescolares y actividades
   regulares.
-- [Baby Explorer](https://www.kidsandkafe.es/baby-explorer): programa de estimulación
-  temprana de 0 a 3 años.
+- [Baby Explorers](https://www.kidsandkafe.es/baby-explorer): mañanas para bebés de
+  4 meses a 2 años, con un taller sensorial diferente cada día.
 - [Casal](https://www.kidsandkafe.es/casal): casal en inglés en Navidad, Semana Santa
   y verano.
 - [Nosotros](https://www.kidsandkafe.es/nosotros): quiénes somos y el proyecto pedagógico.
